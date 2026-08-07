@@ -1,1 +1,288 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Team Match Ratings</title>
 
+<style>
+body {
+    background:#111;
+    color:white;
+    font-family:Arial, sans-serif;
+    margin:0;
+    padding:20px;
+}
+
+h1 {
+    text-align:center;
+}
+
+.card {
+    background:#1c1c1c;
+    padding:20px;
+    margin:20px 0;
+    border-radius:12px;
+}
+
+input, button {
+    padding:10px;
+    margin:5px;
+    border-radius:6px;
+    border:none;
+}
+
+button {
+    background:#e63946;
+    color:white;
+    cursor:pointer;
+}
+
+button:hover {
+    opacity:.8;
+}
+
+.player {
+    display:flex;
+    justify-content:space-between;
+    background:#222;
+    padding:10px;
+    margin:5px 0;
+    border-radius:8px;
+}
+
+.rating {
+    width:70px;
+}
+
+table {
+    width:100%;
+}
+
+td {
+    padding:8px;
+}
+</style>
+
+</head>
+
+<body>
+
+<h1>⚽ Team Match Ratings</h1>
+
+<div class="card">
+<h2>Add Player</h2>
+
+<input id="playerName" placeholder="Player name">
+
+<button onclick="addPlayer()">
+Add Player
+</button>
+
+<div id="players"></div>
+
+</div>
+
+
+<div class="card">
+
+<h2>Create Match</h2>
+
+<input id="opponent" placeholder="Opponent">
+
+<input id="score" placeholder="Score">
+
+<h3>Ratings</h3>
+
+<div id="ratingArea"></div>
+
+<button onclick="saveMatch()">
+Save Match
+</button>
+
+</div>
+
+
+<div class="card">
+
+<h2>Player Statistics</h2>
+
+<table id="stats"></table>
+
+</div>
+
+
+<script>
+
+let players = JSON.parse(localStorage.getItem("players")) || [];
+let matches = JSON.parse(localStorage.getItem("matches")) || [];
+
+
+function saveData(){
+localStorage.setItem("players",JSON.stringify(players));
+localStorage.setItem("matches",JSON.stringify(matches));
+}
+
+
+function addPlayer(){
+
+let name=document.getElementById("playerName").value;
+
+if(name){
+players.push({
+name:name,
+ratings:[]
+});
+
+document.getElementById("playerName").value="";
+
+saveData();
+display();
+}
+
+}
+
+
+function display(){
+
+let area=document.getElementById("players");
+area.innerHTML="";
+
+players.forEach((p,i)=>{
+
+area.innerHTML+=`
+<div class="player">
+${p.name}
+<button onclick="removePlayer(${i})">
+X
+</button>
+</div>`;
+
+});
+
+
+let ratings=document.getElementById("ratingArea");
+
+ratings.innerHTML="";
+
+players.forEach((p,i)=>{
+
+ratings.innerHTML+=`
+
+<div class="player">
+
+${p.name}
+
+<input 
+class="rating"
+id="rate${i}"
+placeholder="8.5">
+
+</div>
+
+`;
+
+});
+
+
+showStats();
+
+}
+
+
+function removePlayer(i){
+
+players.splice(i,1);
+
+saveData();
+display();
+
+}
+
+
+
+function saveMatch(){
+
+let opponent=document.getElementById("opponent").value;
+let score=document.getElementById("score").value;
+
+
+players.forEach((p,i)=>{
+
+let rating=document.getElementById("rate"+i).value;
+
+if(rating){
+
+p.ratings.push(Number(rating));
+
+}
+
+});
+
+
+matches.push({
+opponent:opponent,
+score:score,
+date:new Date().toLocaleDateString()
+});
+
+
+saveData();
+
+alert("Match saved!");
+
+display();
+
+}
+
+
+
+function showStats(){
+
+let table=document.getElementById("stats");
+
+table.innerHTML=
+"<tr><th>Player</th><th>Games</th><th>Average</th></tr>";
+
+
+players.forEach(p=>{
+
+let avg="0";
+
+if(p.ratings.length){
+
+avg=(
+p.ratings.reduce((a,b)=>a+b,0)
+/
+p.ratings.length
+).toFixed(2);
+
+}
+
+
+table.innerHTML+=`
+
+<tr>
+
+<td>${p.name}</td>
+
+<td>${p.ratings.length}</td>
+
+<td>${avg}</td>
+
+</tr>
+
+`;
+
+});
+
+
+}
+
+
+display();
+
+
+</script>
+
+
+</body>
+</html>
